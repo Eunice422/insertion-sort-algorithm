@@ -1,0 +1,56 @@
+#include <stdio.h>
+#include <stdlib.h>
+#include <time.h>
+
+#define SIZE 10  // Change this for different array sizes
+
+void sort(int a[], int n, long long *cmp, long long *shf) {
+    *cmp = *shf = 0;
+    for(int i=1; i<n; i++) {
+        int key = a[i], j = i-1;
+        while(j>=0 && (++(*cmp) && a[j]>key)) { a[j+1]=a[j]; (*shf)++; j--; }
+        a[j+1] = key;
+    }
+}
+
+void print(int a[], int n, char *msg) {
+    printf("%s: ", msg);
+    for(int i=0; i<n; i++) printf("%d ", a[i]);
+    printf("\n");
+}
+
+void analyze(char *name, int a[], int n) {
+    int *b = malloc(n*sizeof(int));
+    for(int i=0; i<n; i++) b[i] = a[i];
+    
+    long long cmp, shf;
+    clock_t start = clock();
+    sort(b, n, &cmp, &shf);
+    clock_t end = clock();
+    
+    printf("\n--- %s CASE (n=%d) ---\n", name, n);
+    if(n<=15) { print(a, n, "Before"); print(b, n, "After "); }
+    printf("Cmp:%-4lld Shf:%-4lld Time:%.3f ms\n", cmp, shf, 
+           ((double)(end-start))/CLOCKS_PER_SEC*1000);
+    free(b);
+}
+
+int main() {
+    srand(time(0));
+    int a[SIZE];
+    
+    // Best case - already sorted
+    for(int i=0; i<SIZE; i++) a[i] = i+1;
+    analyze("BEST", a, SIZE);
+    
+    // Worst case - reverse sorted
+    for(int i=0; i<SIZE; i++) a[i] = SIZE-i;
+    analyze("WORST", a, SIZE);
+    
+    // Average case - random
+    for(int i=0; i<SIZE; i++) a[i] = rand()%100;
+    analyze("AVERAGE", a, SIZE);
+    
+    printf("\nComplexity: Best O(n) | Avg/Worst O(n²)\n");
+    return 0;
+}
